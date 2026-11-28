@@ -1,0 +1,81 @@
+_flavor="postmarketos-qcom-sm8150"
+pkgname=linux-$_flavor
+pkgver=7.4_rc4
+pkgrel=0
+pkgdesc="Mainline kernel for Xiaomi POCO X3 Pro (vayu, SM8150)"
+arch="aarch64"
+_carch="arm64"
+url="https://github.com/hehcker/linux"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps
+	pmb:cross-native
+	pmb:kconfigcheck-nftables
+	pmb:kconfigcheck-rust
+	pmb:kconfigcheck-waydroid
+	"
+makedepends="
+	bison
+	clang
+	clang-libclang
+	elfutils-dev
+	findutils
+	flex
+	linux-headers
+	lld
+	llvm
+	openssl-dev
+	pahole
+	perl
+	postmarketos-installkernel
+	python3
+	rust
+	rust-bindgen
+	rust-src
+	rustfmt
+	"
+
+_commit="981f9d8bfdcaf6c3ef061777233f4413557398a0"
+_config="config-$_flavor.$arch"
+source="
+	linux-$_commit.tar.gz::$url/archive/$_commit.tar.gz
+	$_config
+	"
+builddir="$srcdir/linux-$_commit"
+
+prepare() {
+	default_prepare
+	cp "$srcdir/$_config" .config
+}
+
+build() {
+	unset LDFLAGS
+	local dtbs
+	dtbs=$(cd arch/$_carch/boot/dts/qcom && ls sm8150-*.dts | sed 's|^|qcom/|; s|\.dts$|.dtb|')
+	make ARCH="$_carch" LLVM=1 \
+		KBUILD_BUILD_VERSION="$((pkgrel + 1 ))-$_flavor" \
+		Image.gz modules $dtbs
+}
+
+package() {
+	install -Dm644 "$builddir/arch/$_carch/boot/Image.gz" \
+		"$pkgdir/boot/vmlinuz"
+
+	make modules_install \
+		ARCH="$_carch" \
+		LLVM=1 \
+		INSTALL_MOD_PATH="$pkgdir/usr" \
+		INSTALL_MOD_STRIP=1
+
+	install -Dm644 "$builddir"/arch/$_carch/boot/dts/qcom/sm8150-*.dtb \
+		-t "$pkgdir/boot/dtbs/qcom/"
+
+	rm -f "$pkgdir"/usr/lib/modules/*/build "$pkgdir"/usr/lib/modules/*/source
+
+	install -D "$builddir"/include/config/kernel.release \
+		"$pkgdir"/usr/share/kernel/$_flavor/kernel.release
+}
+
+sha512sums="
+2526e7c15553d126e2844ddfaf9edf1aa4a0dedd08a0fe93f59e629e6b80a61fd8c35f61eb3d99014dae3b49d21e7929e9e090437852bb1a734633a7bd762217  linux-981f9d8bfdcaf6c3ef061777233f4413557398a0.tar.gz
+ab5c8a940000fb800cccd5fa40a13acdeea268484802fb2c275db33e2ddab534b0f74fde287724cbc2826ff7a4983ca8b88724db50b3b009b89991d145adee3d  config-postmarketos-qcom-sm8150.aarch64
+"
