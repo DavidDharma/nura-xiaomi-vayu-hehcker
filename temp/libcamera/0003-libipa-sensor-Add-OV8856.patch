@@ -1,5 +1,5 @@
 From 5bdef0ede6bfafef1a5001d796bb6d5c19c16aca Mon Sep 17 00:00:00 2001
-From: hehcker <nedokakaa@gmail.com>
+From: Elmo Todurov <elmo_git@todurov.eu>
 Date: Tue, 26 May 2026 17:30:36 +0000
 Subject: [PATCH] libipa,sensor: Add OV8856 camera sensor helper and properties
 
@@ -11,6 +11,8 @@ also identical at 1.12 um.
 Register the sensor in both the libipa CameraSensorHelper database
 and the sensor properties database so SoftIPA can drive AE/AGC and
 applications get correct pixel-array metadata.
+
+Link: https://patchwork.libcamera.org/patch/26802/
 ---
  src/ipa/libipa/camera_sensor_helper.cpp           | 11 +++++++++++
  src/libcamera/sensor/camera_sensor_properties.cpp | 13 +++++++++++++

@@ -25,13 +25,13 @@
 | 🪵 USB                 |                                                             | ✅     |
 | 🔊 Audio               |                                                             | ✅     |
 | 🧭 Sensors             |                                                             | ✅     |
-| 🔋 Battery             |                                                             | ✅     |
+| 🔋 Battery             | inaccurate                                                  | ⚠️     |
 | 🔌 Charging            | slow, up to 10w                                             | ⚠️     |
 | 💤 Suspend             | s2idle only, no deep sleep                                  | ⚠️     |
 | 📳 Vibration motor     |                                                             | ✅     |
 | 🔦 Flashlight          |                                                             | ✅     |
 | 📸 Camera Flash        |                                                             | ❌     |
-| 📸 Camera              | rear ultra wide only                                        | ⚠️     |
+| 📸 Camera              | no autofocus on the main camera, no depth camera            | ⚠️     |
 | 🏷️ NFC                 |                                                             | ✅     |
 | 🧬 Fingerprint scanner |                                                             | ❌     |
 
@@ -61,13 +61,13 @@
 
 ## 📸 Camera
 
-| Feature                  | Notes                                     | Status |
-|--------------------------|-------------------------------------------|--------|
-| 📸 Rear ultra-wide       | OV8856                                    | ✅     |
-| 📸 Rear main             | IMX582                                    | ❌     |
-| 📸 Rear macro            | HI259                                     | ❌     |
-| 📸 Rear depth            | OV02B1B                                   | ❌     |
-| 📸 Front                 | S5K3T2                                    | ❌     |
+| Feature                     | Notes                                     | Status |
+|-----------------------------|-------------------------------------------|--------|
+| 📸 Rear ultra-wide (OV8856) |                                           | ✅     |
+| 📸 Rear main (IMX582)       | no autofocus, 12 MP (48 MP: see below)    | ⚠️     |
+| 📸 Rear macro (HI259)       |                                           | ✅     |
+| 📸 Rear depth (OV02B1B)     | useless?                                  | ❌     |
+| 📸 Front (S5K3T2)           |                                           | ✅     |
 
 ## 🪵 USB
 
@@ -117,6 +117,31 @@ wlr-randr --output DSI-1 --custom-mode 1080x2400@60Hz # or 30, 90, etc
 
 - It is lost when phoc restarts.
 - On Gnome/Plasma and it's mobile version switching works fine.
+
+## Cameras
+
+- The focus actuator of the main camera is not driven, because the software ISP has no autofocus. The lens stays at its rest position, so its pictures are soft at any distance.
+
+## Main camera 48 MP mode
+
+The main camera (IMX582) has a full resolution 8000x6000 mode at 15 fps. It is off in the device tree: the libcamera software ISP would use it for every picture larger than 1920x1080, so previews in apps such as Snapshot would drop to 15 fps.
+
+To turn it on, add its link frequency to the IMX582 endpoint in `arch/arm64/boot/dts/qcom/sm8150-xiaomi-vayu-common.dtsi` of the kernel tree:
+
+```diff
+ 			imx582_ep: endpoint {
+ 				data-lanes = <1 2 3 4>;
+-				/*
+-				 * Without 1049400000 (8000x6000 at 15 fps): the
+-				 * software ISP would pick that mode for every
+-				 * output larger than 1920x1080.
+-				 */
+-				link-frequencies = /bits/ 64 <597600000 432300000
+-							     192450000>;
++				link-frequencies = /bits/ 64 <1049400000 597600000
++							     432300000 192450000>;
+ 				remote-endpoint = <&csiphy1_ep>;
+```
 
 
 ## GPS

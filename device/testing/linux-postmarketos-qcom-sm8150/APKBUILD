@@ -1,7 +1,7 @@
 _flavor="postmarketos-qcom-sm8150"
 pkgname=linux-$_flavor
 pkgver=7.4_rc4
-pkgrel=0
+pkgrel=1
 pkgdesc="Mainline kernel for Xiaomi POCO X3 Pro (vayu, SM8150)"
 arch="aarch64"
 _carch="arm64"
@@ -34,7 +34,7 @@ makedepends="
 	rustfmt
 	"
 
-_commit="981f9d8bfdcaf6c3ef061777233f4413557398a0"
+_commit="1fc995c33e37a38a6ec474e5e10c110c5cdc575c"
 _config="config-$_flavor.$arch"
 source="
 	linux-$_commit.tar.gz::$url/archive/$_commit.tar.gz
@@ -76,6 +76,6 @@ package() {
 }
 
 sha512sums="
-2526e7c15553d126e2844ddfaf9edf1aa4a0dedd08a0fe93f59e629e6b80a61fd8c35f61eb3d99014dae3b49d21e7929e9e090437852bb1a734633a7bd762217  linux-981f9d8bfdcaf6c3ef061777233f4413557398a0.tar.gz
-ab5c8a940000fb800cccd5fa40a13acdeea268484802fb2c275db33e2ddab534b0f74fde287724cbc2826ff7a4983ca8b88724db50b3b009b89991d145adee3d  config-postmarketos-qcom-sm8150.aarch64
+88e1f49cd3f0c66e228ca9b59d3ccc8e73ba2d5627406660abc5f2267813a339979d22afe5be66ab624cf9f5ceb325184eefa768aa52cdee2daeb67f18fc0afc  linux-1fc995c33e37a38a6ec474e5e10c110c5cdc575c.tar.gz
+96fc17021fdf6e057955c683ae5d60061305265535d954d71d9648c6b175e7b1c6edf49c6f343743a41a7c223424e831b3ee70fb57e4ef1d1122eee45e4075cc  config-postmarketos-qcom-sm8150.aarch64
 "

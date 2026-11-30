@@ -3,7 +3,7 @@ maintainer="Ali Nasrullayev <nesrullayev.ali@gmail.com>"
 pkgname=device-xiaomi-vayu
 pkgdesc="Xiaomi POCO X3 Pro"
 pkgver=7
-pkgrel=24
+pkgrel=25
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -42,6 +42,8 @@ source="
 	30-vayu-waydroid-sensors.conf
 	69-vayu-haptics.rules
 	70-vayu-sensors.rules
+	50-vayu-cameras.conf
+	90_vayu-snapshot.gschema.override
 "
 
 build() {
@@ -64,6 +66,11 @@ package() {
 
 	install	-Dm644 "$srcdir"/HiFi.conf "$srcdir"/VoiceCall.conf -t \
 		"$pkgdir/usr/share/alsa/ucm2/Xiaomi/vayu/"
+
+	install -Dm644 "$srcdir"/50-vayu-cameras.conf \
+		-t "$pkgdir"/usr/share/wireplumber/wireplumber.conf.d/
+	install -Dm644 "$srcdir"/90_vayu-snapshot.gschema.override \
+		-t "$pkgdir"/usr/share/glib-2.0/schemas/
 
 	install -Dm644 "$srcdir"/q6voiced.conf \
 		-t "$pkgdir"/usr/share/q6voiced/
@@ -103,4 +110,6 @@ ee3c34a37a259bd13c2484f8495da75607dc62447bfc6a5ba2f11a910be11564c57183ad8af70720
 315ea3e1d0aceb793a8db00da579aab2e5525c8e342826c3fd020d24dfd47d0015883ece0e930ceae29d25e443cb0680737d1aa0bf66900bfe9dee023c96dcd9  30-vayu-waydroid-sensors.conf
 6d8dace133d5f3c9c66889d5057e1c863a111babdd16d919044e4db99f5d84cddd9b8fe6bdbcdb6707b58914dd965f9c67a31d78b8a18aff880e5c504865e356  69-vayu-haptics.rules
 43baf8e3cafb714b8ee7522ad3f5457d87e6f06161896b276a57012ae8c0fc095d8ff52e451e7b19c30934a8527454dbd62c4e12d7a01368c9b24593075f3410  70-vayu-sensors.rules
+85e5a9dd5e1f8069c1901c19ea77b42375df29a165f8b5848d6f144534c1d016789964d49a0aaf20b8a7a8e93ada55192fcff902eabbb48b51a24f7360102fc7  50-vayu-cameras.conf
+73500a03923e3d1575043247112cbcf844bb858515127632049c8f5f8b2583766cdeadb44b33b35b12e84a81bea31ef8b81f4f3bf735529af5810e00e4a623da  90_vayu-snapshot.gschema.override
 "

@@ -21,12 +21,15 @@ to be honest, ive put together a list of everything that was taken or used as a 
 | Jianhua Lu, Degdag Mohamed, Dmitry Baryshkov — [Nura `sm8150/7.0-wip`](https://gitlab.nura.eco/soc/qualcomm-sm8150/linux/-/tree/sm8150/7.0-wip) | DRM notifier for touch; WCD9340 in DT; DSI sync |
 | Peder Bergan — [lore 20261119-fix-schedstats-bindgen-layout-v1-1](https://lore.kernel.org/r/20261119-fix-schedstats-bindgen-layout-v1-1-0599dd230ffd@gmail.com), [Rust-for-Linux #1269](https://github.com/Rust-for-Linux/linux/issues/1269) | `sched_statistics` alignment in bindgen |
 | Anandu Krishnan E, Srinivas Kandagatla — [lore v4 3/3](https://lore.kernel.org/all/20261117-interrupted-invoke-v4-v4-3-2320a8a7eda2@oss.qualcomm.com/), [patchwork series 1213668](https://patchwork.kernel.org/project/linux-arm-msm/list/?series=1213668) (not merged) | fastrpc: save and restore interrupted invocations (3 patches) |
+| Armandas Kvietkus — [lore v3 1/2](https://lore.kernel.org/r/20260924-upstream-s5k3t2-v3-1-a5c58dfcec29@proton.me), [2/2](https://lore.kernel.org/r/20260924-upstream-s5k3t2-v3-2-a5c58dfcec29@proton.me) | S5K3T2 front camera driver and binding |
+| the phone's vendor camera module data | register tables and gain formulas of the IMX582 and Hi-259, wiring of the cameras, QSC table location in the IMX582 module EEPROM |
 | CFM880 — [nabu-iris dd5ff82](https://github.com/CFM880/nabu-iris/commit/dd5ff82), [d4bd73e](https://github.com/CFM880/nabu-iris/commit/d4bd73e), [c45c31f](https://github.com/CFM880/nabu-iris/commit/c45c31f1d619beb94b571c939df909f70f3ad16b); [iris-vaapi](https://github.com/CFM880/iris-vaapi) | reference for our own Iris commits (DT, power, encoder) |
 
 ## Userspace and packages
 
 | Source | What was taken |
 |---|---|
-| [cizra/pmaports](https://gitlab.nura.eco/cizra/pmaports) (Elmo Todurov) | `deviceinfo_flash_kernel_on_update` (`f91a48a3d`); OV8856 sensor helper for [libcamera](https://gitlab.freedesktop.org/camera/libcamera) (`23ae438a7`, branch `vayu-test-merge`) |
+| [cizra/pmaports](https://gitlab.nura.eco/cizra/pmaports) (Elmo Todurov) | `deviceinfo_flash_kernel_on_update` (`f91a48a3d`); OV8856 sensor helper for [libcamera](https://gitlab.freedesktop.org/camera/libcamera) (`23ae438a7`, branch `vayu-test-merge`; [patchwork 26802](https://patchwork.libcamera.org/patch/26802/)) |
+| j4niwzis — [libcamera series 6099](https://patchwork.libcamera.org/series/6099/) (not merged) | reference for the IMX582 sensor helper and properties |
 | [radxa-pkg/qcom-va-driver](https://github.com/radxa-pkg/qcom-va-driver) | VA-API driver for Iris |
 | pmaports google-sargo (Richard Acayan) — [no-hexagonrpcd-on-suspend.sh](https://ayakael.net/forge/pmaports/src/commit/bb5d9920e19c018b0ed69e2710b147c210aa5b4c/device/testing/device-google-sargo/no-hexagonrpcd-on-suspend.sh) | idea: `hexagonrpcd` and the DSP crash on resume |
