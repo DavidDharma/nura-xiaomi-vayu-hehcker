@@ -123,6 +123,7 @@ APORTS_DIR="$BUILD_DIR/pmaports"
 WORK_DIR="$BUILD_DIR/work"
 PMB_CFG="$BUILD_DIR/pmbootstrap_v3.cfg"
 EXPORT_DIR="$BUILD_DIR/export"
+OVERLAY_DIR="$BUILD_DIR/vayu-overlay"
 STAMP="$(date -u +%Y%m%d-%H%M)"
 IMAGE_NAME="nura-${DEVICE}-${PANEL}-${UI}-${CHANNEL}-${STAMP}"
 
@@ -201,6 +202,76 @@ git -C "$APORTS_DIR" fetch -q --depth 1 origin "${fetch_refs[@]}"
 git -C "$APORTS_DIR" checkout -q -f -B "$PMAPORTS_BRANCH" "origin/$PMAPORTS_BRANCH"
 git -C "$APORTS_DIR" branch -q --set-upstream-to="origin/$PMAPORTS_BRANCH"
 
+# ----------------------------------------------------------------------------
+# 2b) Fetch and apply the pinned Vayu overlay
+# ----------------------------------------------------------------------------
+log "Fetching Vayu overlay ($VAYU_OVERLAY_REF)"
+
+rm -rf "$OVERLAY_DIR"
+git init -q "$OVERLAY_DIR"
+git -C "$OVERLAY_DIR" remote add origin "$VAYU_OVERLAY_REPO"
+git -C "$OVERLAY_DIR" fetch -q --depth 1 origin "$VAYU_OVERLAY_REF"
+git -C "$OVERLAY_DIR" checkout -q --detach FETCH_HEAD
+
+OVERLAY_COMMIT="$(git -C "$OVERLAY_DIR" rev-parse HEAD)"
+
+log "Applying crossdirect workaround to overlay packages"
+
+python3 - "$OVERLAY_DIR" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+overlay = Path(sys.argv[1])
+packages = [
+    "callaudiod",
+    "iio-sensor-proxy",
+    "libcamera",
+    "modemmanager",
+    "qcom-va-driver",
+    "waydroid-sensors",
+]
+
+for name in packages:
+    apkbuild = overlay / "temp" / name / "APKBUILD"
+
+    if not apkbuild.is_file():
+        raise SystemExit(f"Missing APKBUILD: {apkbuild}")
+
+    content = apkbuild.read_text()
+    pattern = re.compile(r"""(?m)^options=(["'])([^"']*)\1([ \t]*(?:#.*)?)$""")
+    match = pattern.search(content)
+
+    if match:
+        options = match.group(2).split()
+
+        if "!pmb:crossdirect" not in options:
+            options.append("!pmb:crossdirect")
+
+        replacement = (
+            f'options="{ " ".join(options) }"{match.group(3)}'
+        )
+        content = content[:match.start()] + replacement + content[match.end():]
+    else:
+        marker = "build() {"
+
+        if marker not in content:
+            raise SystemExit(f"Cannot find build() in {apkbuild}")
+
+        content = content.replace(
+            marker,
+            'options="!pmb:crossdirect"\n\nbuild() {',
+            1,
+        )
+
+    apkbuild.write_text(content)
+    print(f"  -> {name}: !pmb:crossdirect")
+PY
+
+log "Applying Vayu overlay to pmaports"
+chmod +x "$OVERLAY_DIR/apply.sh"
+"$OVERLAY_DIR/apply.sh" "$APORTS_DIR"
+
 DEVICE_DIR="$(find "$APORTS_DIR/device" -maxdepth 2 -type d -name "device-$DEVICE" | head -n1)"
 [[ -n "$DEVICE_DIR" ]] || die "device-$DEVICE not found in pmaports branch $PMAPORTS_BRANCH"
 log "Device package: ${DEVICE_DIR#"$APORTS_DIR"/}"
@@ -222,6 +293,7 @@ work = $WORK_DIR
 device = $DEVICE
 kernel = $PANEL
 ui = $UI
+service_manager = systemd
 ui_extras = $ui_extras_cfg
 user = $NURA_USER
 hostname = $HOSTNAME_NURA
@@ -244,6 +316,24 @@ if [[ ! -f "$WORK_DIR/version" ]]; then
 	PYTHONPATH="$PMB_DIR" python3 -c 'import pmb.config as c; print(c.work_version)' \
 		> "$WORK_DIR/version"
 fi
+
+# ----------------------------------------------------------------------------
+# 3b) Force-build Vayu overlay packages
+# ----------------------------------------------------------------------------
+log "Force-building Vayu firmware"
+
+pmb build --arch=aarch64 --force firmware-xiaomi-vayu
+
+log "Force-building Vayu kernel and device packages"
+
+pmb build --arch=aarch64 --force \
+	linux-postmarketos-qcom-sm8150 \
+	device-xiaomi-vayu \
+	callaudiod \
+	iio-sensor-proxy \
+	modemmanager \
+	qcom-va-driver \
+	waydroid-sensors
 
 # ----------------------------------------------------------------------------
 # 4) Build + install rootfs image
@@ -299,6 +389,7 @@ filesystem       : $FILESYSTEM
 extra packages   : ${EXTRA_PACKAGES:-none}
 pmbootstrap      : $PMB_REF ($PMB_COMMIT)
 pmaports         : $PMAPORTS_BRANCH ($APORTS_COMMIT)
+vayu overlay     : $VAYU_OVERLAY_REF ($OVERLAY_COMMIT)
 
 Files:
   boot.img      -> fastboot flash boot     (kernel + initramfs, panel: $PANEL)
