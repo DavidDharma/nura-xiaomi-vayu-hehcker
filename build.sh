@@ -213,6 +213,15 @@ git -C "$OVERLAY_DIR" remote add origin "$VAYU_OVERLAY_REPO"
 git -C "$OVERLAY_DIR" fetch -q --depth 1 origin "$VAYU_OVERLAY_REF"
 git -C "$OVERLAY_DIR" checkout -q --detach FETCH_HEAD
 
+log "Checking pmaports Git remote"
+
+git -C "$APORTS_DIR" remote -v
+
+if ! git -C "$APORTS_DIR" remote get-url origin | grep -q 'gitlab.nura.eco/nura/pmaports.git'; then
+    echo "ERROR: pmaports origin does not point to the official Nura repository" >&2
+    exit 1
+fi
+
 OVERLAY_COMMIT="$(git -C "$OVERLAY_DIR" rev-parse HEAD)"
 
 log "Applying crossdirect workaround to overlay packages"
