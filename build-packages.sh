@@ -344,16 +344,22 @@ pmb build --arch=aarch64 --force \
 	qcom-va-driver \
 	waydroid-sensors
 
+echo "=== Recherche des APK générés ==="
+
+find "$BUILD_DIR" -type f -name '*.apk' \
+    -printf '%TY-%Tm-%Td %TH:%TM:%TS %s %p\n' \
+    | sort
+	
 # ----------------------------------------------------------------------------
 # 4) Build + install rootfs image
 # ----------------------------------------------------------------------------
 log "Building image (this takes a while on first run)"
-pmb --version
-pmb install \
-	--zap \
-	--password "$NURA_PASSWORD" \
-	--filesystem "$FILESYSTEM" \
-	--sparse
+# pmb --version
+# pmb install \
+#	--zap \
+#	--password "$NURA_PASSWORD" \
+#	--filesystem "$FILESYSTEM" \
+#	--sparse
 
 # ----------------------------------------------------------------------------
 # 5) Export boot.img + rootfs and assemble the flash kit
@@ -373,11 +379,11 @@ copy_out() { # <src-in-export> <dst-name>
 	# Export entries are symlinks into root-owned chroots
 	cp -L "$src" "$KIT/$2" 2>/dev/null || sudo cp -L "$src" "$KIT/$2"
 }
-copy_out "boot.img" "boot.img"
-copy_out "$DEVICE.img" "userdata.img"
-sudo chown "$(id -u):$(id -g)" "$KIT"/*.img
+#copy_out "boot.img" "boot.img"
+#copy_out "$DEVICE.img" "userdata.img"
+#sudo chown "$(id -u):$(id -g)" "$KIT"/*.img
 
-install -m 755 "$SCRIPT_DIR/flash.sh" "$KIT/flash.sh"
+#install -m 755 "$SCRIPT_DIR/flash.sh" "$KIT/flash.sh"
 
 PMB_COMMIT="$(git -C "$PMB_DIR" rev-parse --short HEAD)"
 APORTS_COMMIT="$(git -C "$APORTS_DIR" rev-parse --short HEAD)"
