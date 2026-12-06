@@ -335,9 +335,10 @@ pmb build --arch=aarch64 --force firmware-xiaomi-vayu
 
 log "Force-building Vayu kernel and device packages"
 
-pmb build --arch=aarch64 --force \
 #	linux-postmarketos-qcom-sm8150 \
 #	device-xiaomi-vayu \
+
+pmb build --arch=aarch64 --force \
 	callaudiod \
 	iio-sensor-proxy \
 	modemmanager \
