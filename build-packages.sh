@@ -331,7 +331,7 @@ fi
 # ----------------------------------------------------------------------------
 log "Force-building Vayu firmware"
 
-pmb build --arch=aarch64 --force firmware-xiaomi-vayu
+# pmb build --arch=aarch64 --force firmware-xiaomi-vayu
 
 log "Force-building Vayu kernel and device packages"
 
