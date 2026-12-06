@@ -336,8 +336,8 @@ pmb build --arch=aarch64 --force firmware-xiaomi-vayu
 log "Force-building Vayu kernel and device packages"
 
 pmb build --arch=aarch64 --force \
-	linux-postmarketos-qcom-sm8150 \
-	device-xiaomi-vayu \
+#	linux-postmarketos-qcom-sm8150 \
+#	device-xiaomi-vayu \
 	callaudiod \
 	iio-sensor-proxy \
 	modemmanager \
@@ -349,103 +349,21 @@ echo "=== Recherche des APK générés ==="
 find "$BUILD_DIR" -type f -name '*.apk' \
     -printf '%TY-%Tm-%Td %TH:%TM:%TS %s %p\n' \
     | sort
+
+find "$BUILD_DIR/work/packages/edge/aarch64" \
+    -maxdepth 1 -type f \
+    -printf '%f\n' | sort
 	
-# ----------------------------------------------------------------------------
-# 4) Build + install rootfs image
-# ----------------------------------------------------------------------------
-log "Building image (this takes a while on first run)"
-# pmb --version
-# pmb install \
-#	--zap \
-#	--password "$NURA_PASSWORD" \
-#	--filesystem "$FILESYSTEM" \
-#	--sparse
+APK_DIR="$BUILD_DIR/work/packages/$CHANNEL/aarch64"
+OUT_PACKAGES="$OUT_DIR/packages-$PANEL-$CHANNEL"
 
-# ----------------------------------------------------------------------------
-# 5) Export boot.img + rootfs and assemble the flash kit
-# ----------------------------------------------------------------------------
-log "Exporting images"
-rm -rf "$EXPORT_DIR"
-mkdir -p "$EXPORT_DIR"
-pmb export "$EXPORT_DIR"
+mkdir -p "$OUT_PACKAGES"
 
-KIT="$OUT_DIR/$IMAGE_NAME"
-rm -rf "$KIT"
-mkdir -p "$KIT"
+cp -av "$APK_DIR/." "$OUT_PACKAGES/"
 
-copy_out() { # <src-in-export> <dst-name>
-	local src="$EXPORT_DIR/$1"
-	[[ -e "$src" ]] || die "Expected export file missing: $1"
-	# Export entries are symlinks into root-owned chroots
-	cp -L "$src" "$KIT/$2" 2>/dev/null || sudo cp -L "$src" "$KIT/$2"
-}
-#copy_out "boot.img" "boot.img"
-#copy_out "$DEVICE.img" "userdata.img"
-#sudo chown "$(id -u):$(id -g)" "$KIT"/*.img
-
-#install -m 755 "$SCRIPT_DIR/flash.sh" "$KIT/flash.sh"
-
-PMB_COMMIT="$(git -C "$PMB_DIR" rev-parse --short HEAD)"
-APORTS_COMMIT="$(git -C "$APORTS_DIR" rev-parse --short HEAD)"
-cat > "$KIT/build-info.txt" <<EOF
-Nura image for Xiaomi POCO X3 Pro (vayu)
-========================================
-image name       : $IMAGE_NAME
-built (UTC)      : $(date -u '+%Y-%m-%d %H:%M')
-device           : $DEVICE
-display panel    : $PANEL
-channel          : $CHANNEL
-ui               : $UI (extras: $UI_EXTRAS)
-user             : $NURA_USER
-initial password : (as set at build time — change it with 'passwd' after first boot)
-hostname         : $HOSTNAME_NURA
-timezone/locale  : $TIMEZONE / $LOCALE
-filesystem       : $FILESYSTEM
-extra packages   : ${EXTRA_PACKAGES:-none}
-pmbootstrap      : $PMB_REF ($PMB_COMMIT)
-pmaports         : $PMAPORTS_BRANCH ($APORTS_COMMIT)
-vayu overlay     : $VAYU_OVERLAY_REF ($OVERLAY_COMMIT)
-
-Files:
-  boot.img      -> fastboot flash boot     (kernel + initramfs, panel: $PANEL)
-  userdata.img  -> fastboot flash userdata (root filesystem, Android sparse image)
-  flash.sh      -> flashes both, see ./flash.sh --help
-EOF
-
-(cd "$KIT" && sha256sum boot.img userdata.img > SHA256SUMS)
-
-# ----------------------------------------------------------------------------
-# 6) Compress
-# ----------------------------------------------------------------------------
-case "$COMPRESS" in
-	zstd)
-		log "Compressing -> $IMAGE_NAME.tar.zst"
-		tar -C "$OUT_DIR" -cf - "$IMAGE_NAME" | zstd -T0 -10 -q -o "$OUT_DIR/$IMAGE_NAME.tar.zst"
-		ARCHIVE="$OUT_DIR/$IMAGE_NAME.tar.zst" ;;
-	xz)
-		log "Compressing -> $IMAGE_NAME.tar.xz"
-		tar -C "$OUT_DIR" -cf - "$IMAGE_NAME" | xz -T0 -6 > "$OUT_DIR/$IMAGE_NAME.tar.xz"
-		ARCHIVE="$OUT_DIR/$IMAGE_NAME.tar.xz" ;;
-	none)
-		ARCHIVE="" ;;
-esac
-if [[ -n "$ARCHIVE" ]]; then
-	(cd "$OUT_DIR" && sha256sum "$(basename "$ARCHIVE")" > "$(basename "$ARCHIVE").sha256")
-fi
-
-# Machine-readable hints for CI
-if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
-	{
-		echo "image_name=$IMAGE_NAME"
-		echo "kit_dir=$KIT"
-		echo "archive=$ARCHIVE"
-		echo "pmaports_commit=$APORTS_COMMIT"
-		echo "pmbootstrap_ref=$PMB_REF"
-	} >> "$GITHUB_OUTPUT"
-fi
-
-log "Done."
-echo "    Flash kit : $KIT"
-[[ -n "$ARCHIVE" ]] && echo "    Archive   : $ARCHIVE"
-echo
-echo "    Flash with: cd \"$KIT\" && ./flash.sh"
+(
+    cd "$OUT_PACKAGES"
+    sha256sum *.apk > SHA256SUMS
+    ls -lh *.apk
+)
+	
