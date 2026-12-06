@@ -357,13 +357,27 @@ find "$BUILD_DIR/work/packages/edge/aarch64" \
 APK_DIR="$BUILD_DIR/work/packages/$CHANNEL/aarch64"
 OUT_PACKAGES="$OUT_DIR/packages-$PANEL-$CHANNEL"
 
+echo "=== Collecte des paquets APK ==="
+echo "Source      : $APK_DIR"
+echo "Destination : $OUT_PACKAGES"
+
+if [ ! -d "$APK_DIR" ]; then
+    echo "ERREUR : répertoire des paquets introuvable : $APK_DIR"
+    exit 1
+fi
+
 mkdir -p "$OUT_PACKAGES"
 
 cp -av "$APK_DIR/." "$OUT_PACKAGES/"
 
 (
     cd "$OUT_PACKAGES"
-    sha256sum *.apk > SHA256SUMS
+
+    echo "=== Génération des sommes SHA256 ==="
+    find . -maxdepth 1 -type f -name '*.apk' -print0 \
+        | sort -z \
+        | xargs -0 -r sha256sum > SHA256SUMS
+
+    echo "=== Paquets collectés ==="
     ls -lh *.apk
 )
-	
