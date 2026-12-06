@@ -158,31 +158,6 @@ jobs:
           pattern: nura-xiaomi-vayu-*
           merge-multiple: true
 
-      - name: Release notes
-        run: |
-          ls -lh dist
-          {
-            echo "Nura (formerly postmarketOS) for the **Xiaomi POCO X3 Pro (vayu)**"
-            echo
-            echo "| | |"
-            echo "|---|---|"
-            echo "| UI | \`${{ inputs.ui }}\` |"
-            echo "| Channel | \`${{ inputs.channel }}\` |"
-            echo "| Filesystem | \`${{ inputs.filesystem }}\` |"
-            echo "| Build run | [#${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) |"
-            echo
-            echo "Pick the archive matching your **display panel** (\`tianma\` or \`huaxing\`, see README)."
-            echo
-            echo '```bash'
-            echo 'zstd -dc nura-xiaomi-vayu-<panel>-*.tar.zst | tar -xf -'
-            echo 'cd nura-xiaomi-vayu-<panel>-*/ && ./flash.sh'
-            echo '```'
-            echo
-            echo "Default PIN/password: \`147147\` unless changed at build time — change it with \`passwd\`."
-            echo
-            echo "⚠️ Flashing \`userdata\` erases everything on the phone."
-          } > notes.md
-
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.setup.outputs.tag }}
